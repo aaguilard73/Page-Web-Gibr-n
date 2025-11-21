@@ -18,7 +18,8 @@ export const CustomCursor: React.FC = () => {
     const updatePosition = (x: number, y: number) => {
       mouseX.set(x);
       mouseY.set(y);
-      if (!isVisible) setIsVisible(true);
+      // En desktop, siempre visible si se mueve. En touch, se maneja distinto.
+      if (!isVisible && matchMedia('(pointer:fine)').matches) setIsVisible(true);
     };
 
     const moveCursor = (e: MouseEvent) => {
@@ -28,19 +29,25 @@ export const CustomCursor: React.FC = () => {
     const moveTouch = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         const { clientX, clientY } = e.touches[0];
-        updatePosition(clientX, clientY);
+        mouseX.set(clientX);
+        mouseY.set(clientY);
       }
     };
 
     const handleMouseDown = () => setIsHovered(true);
     const handleMouseUp = () => setIsHovered(false);
     
-    // En móvil, touchstart también debería activar el hover visual momentáneo
+    // Lógica específica para móvil/touch
     const handleTouchStart = (e: TouchEvent) => {
-      setIsHovered(true);
+      setIsVisible(true); // Mostrar cursor al tocar
+      setIsHovered(true); // Activar efecto hover (círculo grande) para feedback visual
       moveTouch(e);
     };
-    const handleTouchEnd = () => setIsHovered(false);
+    
+    const handleTouchEnd = () => {
+      setIsHovered(false);
+      setIsVisible(false); // Ocultar cursor al levantar el dedo para evitar "fantasmas"
+    };
 
     const handleMouseLeave = () => setIsVisible(false);
     const handleMouseEnter = () => setIsVisible(true);
@@ -93,26 +100,26 @@ export const CustomCursor: React.FC = () => {
 
   return (
     <>
-      {/* CSS Global para ocultar el cursor nativo en TODOS los dispositivos */}
+      {/* CSS Global para ocultar el cursor nativo y mejorar experiencia touch */}
       <style>
         {`
           body, a, button, input, textarea, select {
             cursor: none !important;
           }
-          /* Deshabilitar el highlight azul de tap en móviles para mejorar la inmersión */
+          /* Deshabilitar el highlight azul de tap en móviles */
           * {
             -webkit-tap-highlight-color: transparent;
           }
         `}
       </style>
 
-      {/* Punto central (Posición exacta) - Visible siempre (quitamos hidden/md:block) */}
+      {/* Punto central */}
       <motion.div
         className="pointer-events-none fixed left-0 top-0 z-[9999] h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white mix-blend-difference"
         style={{ x: mouseX, y: mouseY, opacity: isVisible ? 1 : 0 }}
       />
 
-      {/* Anillo exterior (Seguimiento con inercia) - Visible siempre (quitamos hidden/md:block) */}
+      {/* Anillo exterior */}
       <motion.div
         className="pointer-events-none fixed left-0 top-0 z-[9998] rounded-full border border-white/30"
         style={{

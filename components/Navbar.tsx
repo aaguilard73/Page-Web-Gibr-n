@@ -26,8 +26,7 @@ export const Navbar: React.FC<{ scrollTo: (id: string) => void }> = ({ scrollTo 
     return () => { document.body.style.overflow = "unset"; };
   }, [menuOpen]);
 
-  // Safe easing curve for animations (Cubic Bezier valid values)
-  // x1 and x2 must be between 0 and 1.
+  // Safe easing curve for animations
   const easeCinematic: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
   const containerVariants: Variants = {
@@ -118,7 +117,6 @@ export const Navbar: React.FC<{ scrollTo: (id: string) => void }> = ({ scrollTo 
           </nav>
 
           {/* Mobile/Tablet Toggle Button (Visible on < LG screens) */}
-          {/* This ensures tablets (md breakpoint) see the mobile menu logic */}
           <div className="lg:hidden z-50 relative">
             <button
               onClick={() => setMenuOpen((v) => !v)}
@@ -144,10 +142,10 @@ export const Navbar: React.FC<{ scrollTo: (id: string) => void }> = ({ scrollTo 
             animate="visible"
             exit="exit"
             variants={containerVariants}
-            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0b0c0e]"
+            className="fixed inset-0 z-[100] bg-[#0b0c0e] overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent"
           >
              {/* Decorative background glow */}
-             <div className="absolute inset-0 overflow-hidden pointer-events-none">
+             <div className="fixed inset-0 overflow-hidden pointer-events-none">
                 <div className="absolute top-[-20%] right-[-20%] h-[70vh] w-[70vh] rounded-full bg-[#c8a15a]/10 blur-[150px]" />
                 <div className="absolute bottom-[-10%] left-[-10%] h-[60vh] w-[60vh] rounded-full bg-white/5 blur-[120px]" />
              </div>
@@ -155,53 +153,56 @@ export const Navbar: React.FC<{ scrollTo: (id: string) => void }> = ({ scrollTo 
              {/* Close Button */}
              <button 
                 onClick={() => setMenuOpen(false)}
-                className="absolute top-6 right-5 p-4 text-white/60 hover:text-white transition-colors z-50"
+                className="absolute top-6 right-5 p-4 text-white/60 hover:text-white transition-colors z-[101]"
              >
                 <X className="h-8 w-8" />
              </button>
              
-            <nav className="relative z-10 flex flex-col items-center gap-5 md:gap-8 w-full px-6 text-center">
-              
-              <motion.div variants={itemVariants} className="mb-4">
-                 <div className="text-xs tracking-[0.3em] text-white/40 uppercase">Navegación</div>
-              </motion.div>
+            {/* Scrollable container for content */}
+            <div className="flex min-h-full flex-col items-center justify-center py-20 md:py-10">
+              <nav className="relative z-10 flex flex-col items-center gap-5 md:gap-8 w-full px-6 text-center">
+                
+                <motion.div variants={itemVariants} className="mb-4">
+                   <div className="text-xs tracking-[0.3em] text-white/40 uppercase">Navegación</div>
+                </motion.div>
 
-              {navItems.map((item) => (
-                <motion.button
-                  key={item.id}
+                {navItems.map((item) => (
+                  <motion.button
+                    key={item.id}
+                    variants={itemVariants}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setTimeout(() => scrollTo(item.id), 500);
+                    }}
+                    className="group relative"
+                  >
+                    <span className="block text-2xl md:text-4xl font-light tracking-[0.15em] uppercase text-white/90 transition-all duration-500 group-hover:text-white group-hover:scale-105">
+                      {item.label}
+                    </span>
+                  </motion.button>
+                ))}
+                
+                <motion.div
                   variants={itemVariants}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setTimeout(() => scrollTo(item.id), 500);
-                  }}
-                  className="group relative"
-                >
-                  <span className="block text-2xl md:text-4xl font-light tracking-[0.15em] uppercase text-white/90 transition-all duration-500 group-hover:text-white group-hover:scale-105">
-                    {item.label}
-                  </span>
-                </motion.button>
-              ))}
-              
-              <motion.div
-                variants={itemVariants}
-                className="mt-8 md:mt-10 h-[1px] w-16 bg-white/20"
-               />
+                  className="mt-8 md:mt-10 h-[1px] w-16 bg-white/20"
+                 />
 
-              <motion.div variants={itemVariants} className="flex flex-col items-center gap-5 mt-2">
-                <a
-                  href={SEO.instagram}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-white/50 hover:text-[#c8a15a] transition-colors"
-                >
-                  <Instagram className="h-4 w-4" />
-                  Instagram
-                </a>
-                <p className="text-[10px] text-white/20 tracking-widest">
-                  EST. 2004 · MÉXICO
-                </p>
-              </motion.div>
-            </nav>
+                <motion.div variants={itemVariants} className="flex flex-col items-center gap-5 mt-2">
+                  <a
+                    href={SEO.instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-white/50 hover:text-[#c8a15a] transition-colors"
+                  >
+                    <Instagram className="h-4 w-4" />
+                    Instagram
+                  </a>
+                  <p className="text-[10px] text-white/20 tracking-widest">
+                    EST. 2004 · MÉXICO
+                  </p>
+                </motion.div>
+              </nav>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
